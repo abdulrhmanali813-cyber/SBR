@@ -144,7 +144,6 @@
       display: flex; align-items: center; gap: 6px;
     }
 
-    /* الشريط السفلي النظيف بدون أي تكرار نصوص أو تشوه دوائر */
     .app-bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
       background: rgba(10, 12, 18, 0.96);
@@ -170,7 +169,6 @@
 
     .app-container { max-width: 540px; margin: 0 auto; padding: 14px 14px 20px; position: relative; z-index: 2; }
 
-    /* عزل صارم للأقسام يمنع ظهور الألعاب أسفل الصفحات نهائياً */
     .app-view-tab { display: none !important; }
     .app-view-tab.active-tab { display: block !important; }
 
@@ -231,6 +229,16 @@
     .file-input-wrapper input[type="file"] {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
     }
+
+    .checkbox-filters-group {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .cb-badge {
+      display: inline-flex; align-items: center; gap: 6px; background: #080a10;
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--muted);
+    }
+    .cb-badge input[type="checkbox"] { margin: 0; width: auto; accent-color: var(--primary); }
 
     .mobile-games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .mobile-game-card {
@@ -294,10 +302,21 @@
     }
     .team-player-mini img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 
-    /* تنسيق كرت المراجعة */
+    /* تنسيق المراجعات بنظام أرقام فخم (Decimals) */
     .review-mobile-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .review-author-top {
+      display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border);
+      padding-bottom: 8px; cursor: pointer;
+    }
+    .review-author-avatar {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--primary); background: #000;
+    }
+    .review-author-name {
+      font-weight: 800; font-size: 0.85rem; color: #fff;
     }
     .review-header-row { display: flex; gap: 12px; }
     .review-poster-mini {
@@ -307,17 +326,22 @@
     }
     .review-info-side { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; }
     
-    /* عرض النجوم المتقن والمصمت بدون أي تشوهات */
-    .review-stars-visual {
-      display: inline-flex; align-items: center; gap: 3px; font-size: 1.15rem; line-height: 1; color: #f59e0b;
-      letter-spacing: 1px;
+    .review-score-badge-main {
+      display: inline-flex; align-items: baseline; gap: 4px;
+      background: rgba(245, 158, 11, 0.15); border: 1px solid var(--primary);
+      padding: 3px 8px; border-radius: 8px; font-weight: 900; color: var(--primary);
+      width: fit-content;
     }
-    .star-solid { color: #f59e0b; }
-    .star-half { color: #f59e0b; }
-    .star-muted { color: #334155; }
+    .review-score-badge-main .score-num { font-size: 1.25rem; line-height: 1; }
+    .review-score-badge-main .score-max { font-size: 0.75rem; color: var(--muted); }
+
+    .score-tag-pill {
+      font-weight: 800; font-size: 0.85rem; color: var(--primary);
+      background: #080a10; border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px;
+    }
 
     .badge-recommend {
-      display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800;
       padding: 2px 8px; border-radius: 12px;
     }
     .badge-recommend.good { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981; }
@@ -417,7 +441,6 @@
     <div class="header-status-pill" id="header-status-user">كلان صبر 🦅</div>
   </header>
 
-  <!-- شاشة الدخول -->
   <div class="login-modal-overlay" id="login-modal">
     <div class="login-box">
       <h2 style="font-weight: 900; font-size: 1.4rem;">اختر حسابك للدخول 🎮</h2>
@@ -442,7 +465,6 @@
     </div>
   </div>
 
-  <!-- الحاوية الرئيسية المعزولة بالكامل -->
   <main class="app-container" id="main-view">
 
     <!-- 1. شاشة الألعاب -->
@@ -452,6 +474,7 @@
         <div class="category-chip" id="chip-4" onclick="filterGamesByCat('4', this)">④ رباعي</div>
         <div class="category-chip" id="chip-3" onclick="filterGamesByCat('3', this)">③ ثلاثي</div>
         <div class="category-chip" id="chip-2" onclick="filterGamesByCat('2', this)">② ثنائي</div>
+        <div class="category-chip" id="chip-custom" onclick="filterGamesByCat('custom', this)">🔒 ألعاب خاصة</div>
       </div>
 
       <div class="game-action-bar">
@@ -462,9 +485,10 @@
       <div class="mobile-form-box" id="add-game-box">
         <input type="text" id="game-title" placeholder="اسم اللعبة...">
         <select id="game-category">
-          <option value="4">4 لاعبين (Squad)</option>
-          <option value="3">3 لاعبين (Trio)</option>
-          <option value="2">ثنائي لاعبين (Duo)</option>
+          <option value="4">4 لاعبين (Squad) ④</option>
+          <option value="3">3 لاعبين (Trio) ③</option>
+          <option value="2">ثنائي لاعبين (Duo) ②</option>
+          <option value="custom">ألعاب خاصة 🔒</option>
         </select>
         <div class="file-input-wrapper">
           <span id="game-file-label">📷 رفع بوستر اللعبة</span>
@@ -494,15 +518,21 @@
 
       <div class="mobile-form-box" id="add-poll-box">
         <input type="text" id="poll-question" placeholder="عنوان التصويت (مثال: وش بنلعب الليلة؟)...">
+        
+        <label style="font-size: 0.75rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; display: block;">نوع التصويت:</label>
         <select id="poll-type">
           <option value="single">خيار واحد فقط</option>
           <option value="multi">خيارات متعددة</option>
         </select>
-        <select id="poll-source-cat">
-          <option value="all">كل الألعاب (4 لاعبين أو أقل)</option>
-          <option value="3_and_2">ألعاب 3 و 2 لاعبين</option>
-          <option value="2">ثنائي اللاعبين فقط</option>
-        </select>
+
+        <label style="font-size: 0.75rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; display: block;">اختر فئات الألعاب المراد دمجها في هذا التصويت:</label>
+        <div class="checkbox-filters-group">
+          <label class="cb-badge"><input type="checkbox" value="4" class="poll-cat-cb" checked> ④ رباعي</label>
+          <label class="cb-badge"><input type="checkbox" value="3" class="poll-cat-cb" checked> ③ ثلاثي</label>
+          <label class="cb-badge"><input type="checkbox" value="2" class="poll-cat-cb" checked> ② ثنائي</label>
+          <label class="cb-badge"><input type="checkbox" value="custom" class="poll-cat-cb"> 🔒 ألعاب خاصة</label>
+        </div>
+
         <button class="action-btn" onclick="createAutoPoll()">نشر التصويت الآن 🚀</button>
       </div>
 
@@ -537,56 +567,27 @@
         
         <label style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">التوصية السريعة:</label>
         <select id="review-recommend">
-          <option value="good">👍 تستحق اللعب (لايك أخضر)</option>
-          <option value="mid">➖ عادية (خط أصفر)</option>
-          <option value="bad">👎 لا تستحق اللعب (ديسلايك أحمر)</option>
+          <option value="good">👍 تستحق اللعب</option>
+          <option value="mid">➖ عادية</option>
+          <option value="bad">👎 لا تستحق اللعب</option>
         </select>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
           <div>
-            <label style="font-size: 0.7rem; color: var(--muted);">⭐ التقييم العام (0.5 - 5):</label>
-            <select id="score-main">
-              <option value="5.0">5.0 ★★★★★</option>
-              <option value="4.5">4.5 ★★★★⯪</option>
-              <option value="4.0">4.0 ★★★★☆</option>
-              <option value="3.5">3.5 ★★★⯪☆</option>
-              <option value="3.0">3.0 ★★★☆☆</option>
-              <option value="2.5">2.5 ★★⯪☆☆</option>
-              <option value="2.0">2.0 ★★☆☆☆</option>
-              <option value="1.5">1.5 ★⯪☆☆☆</option>
-              <option value="1.0">1.0 ★☆☆☆☆</option>
-              <option value="0.5">0.5 ⯪☆☆☆☆</option>
-            </select>
+            <label style="font-size: 0.7rem; color: var(--muted);">🔢 التقييم العام (0.5 - 10):</label>
+            <select id="score-main"></select>
           </div>
           <div>
-            <label style="font-size: 0.7rem; color: var(--muted);">📖 القصة:</label>
-            <select id="score-story">
-              <option value="5.0">5.0 ★★★★★</option>
-              <option value="4.5">4.5 ★★★★⯪</option>
-              <option value="4.0">4.0 ★★★★☆</option>
-              <option value="3.5">3.5 ★★★⯪☆</option>
-              <option value="3.0">3.0 ★★★☆☆</option>
-            </select>
+            <label style="font-size: 0.7rem; color: var(--muted);">📖 القصة (0.5 - 5):</label>
+            <select id="score-story"></select>
           </div>
           <div>
-            <label style="font-size: 0.7rem; color: var(--muted);">🎮 أسلوب اللعب (قيمبلاي):</label>
-            <select id="score-gameplay">
-              <option value="5.0">5.0 ★★★★★</option>
-              <option value="4.5">4.5 ★★★★⯪</option>
-              <option value="4.0">4.0 ★★★★☆</option>
-              <option value="3.5">3.5 ★★★☆☆</option>
-              <option value="3.0">3.0 ★★★☆☆</option>
-            </select>
+            <label style="font-size: 0.7rem; color: var(--muted);">🎮 أسلوب اللعب (0.5 - 5):</label>
+            <select id="score-gameplay"></select>
           </div>
           <div>
-            <label style="font-size: 0.7rem; color: var(--muted);">🎨 الرسوميات (جرافيكس):</label>
-            <select id="score-graphics">
-              <option value="5.0">5.0 ★★★★★</option>
-              <option value="4.5">4.5 ★★★★⯪</option>
-              <option value="4.0">4.0 ★★★★☆</option>
-              <option value="3.5">3.5 ★★★☆☆</option>
-              <option value="3.0">3.0 ★★★☆☆</option>
-            </select>
+            <label style="font-size: 0.7rem; color: var(--muted);">🎨 الرسوميات (0.5 - 5):</label>
+            <select id="score-graphics"></select>
           </div>
         </div>
 
@@ -639,7 +640,6 @@
 
   </main>
 
-  <!-- شريط التنقل السفلي المنسق لمرة واحدة وبدون أي تكرار -->
   <nav class="app-bottom-nav" id="app-nav">
     <button class="nav-item active" onclick="switchNav('games', this)">
       <span class="nav-icon">🎮</span>
@@ -671,27 +671,30 @@
         <img src="" id="detail-review-img" style="width: 70px; height: 100px; border-radius: 8px; object-fit: cover; background: #000; border: 1px solid var(--border);" alt="">
         <div>
           <h3 id="detail-review-title" style="font-weight: 900; font-size: 1.15rem; color: #fff;">--</h3>
-          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 2px;">بواسطة: <b id="detail-review-author" style="color:var(--primary);">--</b></div>
+          <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+            <img src="" id="detail-review-author-img" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;" alt="">
+            <span style="font-size: 0.8rem; color: var(--muted);">كتبها: <b id="detail-review-author" style="color:var(--primary);">--</b></span>
+          </div>
           <div id="detail-review-badge" style="margin-top: 6px;"></div>
         </div>
       </div>
 
       <div style="background: #080a10; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.8rem; font-weight: 700; color: #fff;">⭐ التقييم العام:</span>
-          <div id="detail-stars-main" class="review-stars-visual"></div>
+          <span style="font-size: 0.85rem; font-weight: 800; color: #fff;">🔢 التقييم العام:</span>
+          <div id="detail-stars-main"></div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 6px;">
           <span style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1;">📖 القصة:</span>
-          <div id="detail-stars-story" class="review-stars-visual"></div>
+          <div id="detail-stars-story"></div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 6px;">
           <span style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1;">🎮 أسلوب اللعب:</span>
-          <div id="detail-stars-gameplay" class="review-stars-visual"></div>
+          <div id="detail-stars-gameplay"></div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 6px;">
           <span style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1;">🎨 الرسوميات:</span>
-          <div id="detail-stars-graphics" class="review-stars-visual"></div>
+          <div id="detail-stars-graphics"></div>
         </div>
       </div>
 
@@ -714,56 +717,27 @@
 
       <label style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">التوصية السريعة:</label>
       <select id="edit-review-recommend">
-        <option value="good">👍 تستحق اللعب (لايك أخضر)</option>
-        <option value="mid">➖ عادية (خط أصفر)</option>
-        <option value="bad">👎 لا تستحق اللعب (ديسلايك أحمر)</option>
+        <option value="good">👍 تستحق اللعب</option>
+        <option value="mid">➖ عادية</option>
+        <option value="bad">👎 لا تستحق اللعب</option>
       </select>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
         <div>
-          <label style="font-size: 0.7rem; color: var(--muted);">⭐ العام:</label>
-          <select id="edit-score-main">
-            <option value="5.0">5.0 ★★★★★</option>
-            <option value="4.5">4.5 ★★★★⯪</option>
-            <option value="4.0">4.0 ★★★★☆</option>
-            <option value="3.5">3.5 ★★★⯪☆</option>
-            <option value="3.0">3.0 ★★★☆☆</option>
-            <option value="2.5">2.5 ★★⯪☆☆</option>
-            <option value="2.0">2.0 ★★☆☆☆</option>
-            <option value="1.5">1.5 ★⯪☆☆☆</option>
-            <option value="1.0">1.0 ★☆☆☆☆</option>
-            <option value="0.5">0.5 ⯪☆☆☆☆</option>
-          </select>
+          <label style="font-size: 0.7rem; color: var(--muted);">🔢 العام (0.5 - 10):</label>
+          <select id="edit-score-main"></select>
         </div>
         <div>
-          <label style="font-size: 0.7rem; color: var(--muted);">📖 القصة:</label>
-          <select id="edit-score-story">
-            <option value="5.0">5.0 ★★★★★</option>
-            <option value="4.5">4.5 ★★★★⯪</option>
-            <option value="4.0">4.0 ★★★★☆</option>
-            <option value="3.5">3.5 ★★★☆☆</option>
-            <option value="3.0">3.0 ★★★☆☆</option>
-          </select>
+          <label style="font-size: 0.7rem; color: var(--muted);">📖 القصة (0.5 - 5):</label>
+          <select id="edit-score-story"></select>
         </div>
         <div>
-          <label style="font-size: 0.7rem; color: var(--muted);">🎮 أسلوب اللعب:</label>
-          <select id="edit-score-gameplay">
-            <option value="5.0">5.0 ★★★★★</option>
-            <option value="4.5">4.5 ★★★★⯪</option>
-            <option value="4.0">4.0 ★★★★☆</option>
-            <option value="3.5">3.5 ★★★☆☆</option>
-            <option value="3.0">3.0 ★★★☆☆</option>
-          </select>
+          <label style="font-size: 0.7rem; color: var(--muted);">🎮 أسلوب اللعب (0.5 - 5):</label>
+          <select id="edit-score-gameplay"></select>
         </div>
         <div>
-          <label style="font-size: 0.7rem; color: var(--muted);">🎨 الرسوميات:</label>
-          <select id="edit-score-graphics">
-            <option value="5.0">5.0 ★★★★★</option>
-            <option value="4.5">4.5 ★★★★⯪</option>
-            <option value="4.0">4.0 ★★★★☆</option>
-            <option value="3.5">3.5 ★★★☆☆</option>
-            <option value="3.0">3.0 ★★★☆☆</option>
-          </select>
+          <label style="font-size: 0.7rem; color: var(--muted);">🎨 الرسوميات (0.5 - 5):</label>
+          <select id="edit-score-graphics"></select>
         </div>
       </div>
 
@@ -781,7 +755,7 @@
     </div>
   </div>
 
-  <!-- نافذة بطاقة اللعبة وإحصائياتها -->
+  <!-- نافذة بطاقة إحصائيات اللعبة الدائمة (ملخص الألعاب للأبد) -->
   <div class="bottom-sheet-backdrop" id="game-insights-sheet" onclick="closeGameInsightsSheet(event)">
     <div class="bottom-sheet-card" onclick="event.stopPropagation()">
       <div style="width: 36px; height: 4px; background: var(--border); border-radius: 4px; margin: 0 auto 12px;"></div>
@@ -795,7 +769,7 @@
           <b id="insight-win-count" style="font-size: 1.1rem; color: var(--primary);">0</b>
         </div>
         <div>
-          <span style="font-size: 0.7rem; color: var(--muted); display: block;">🗳️ إجمالي الأصوات:</span>
+          <span style="font-size: 0.7rem; color: var(--muted); display: block;">🗳️ إجمالي الأصوات (تاريخي دائم):</span>
           <b id="insight-total-votes" style="font-size: 1.1rem; color: #fff;">0</b>
         </div>
         <div style="grid-column: 1/-1; border-top: 1px dashed var(--border); padding-top: 8px;">
@@ -824,6 +798,7 @@
         <option value="4">4 لاعبين (Squad) ④</option>
         <option value="3">3 لاعبين (Trio) ③</option>
         <option value="2">ثنائي لاعبين (Duo) ②</option>
+        <option value="custom">ألعاب خاصة 🔒</option>
       </select>
 
       <label style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">تغيير بوستر اللعبة (اختياري):</label>
@@ -959,7 +934,37 @@
     let pendingMvpGameId = null;
     let pendingMvpGameTitle = null;
 
+    populateScoreOptions();
     changeTheme(currentTheme, false);
+
+    function populateScoreOptions() {
+      const mainSelects = ['score-main', 'edit-score-main'];
+      const subSelects = [
+        'score-story', 'edit-score-story',
+        'score-gameplay', 'edit-score-gameplay',
+        'score-graphics', 'edit-score-graphics'
+      ];
+
+      mainSelects.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = '';
+        for (let i = 10.0; i >= 0.5; i -= 0.5) {
+          const val = i.toFixed(1);
+          sel.innerHTML += `<option value="${val}">${val} / 10</option>`;
+        }
+      });
+
+      subSelects.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = '';
+        for (let i = 5.0; i >= 0.5; i -= 0.5) {
+          const val = i.toFixed(1);
+          sel.innerHTML += `<option value="${val}">${val} / 5</option>`;
+        }
+      });
+    }
 
     function changeTheme(theme, save = true) {
       document.body.className = '';
@@ -982,22 +987,6 @@
       if (!p || !p.online) return false;
       const lastSeen = p.lastSeen || 0;
       return (Date.now() - lastSeen) < 180000;
-    }
-
-    // دالة توليد النجوم المتقنة بالرموز القياسية الصافية (نصف نجمة مصمتة ⯪)
-    function generateStarsVisual(ratingVal) {
-      const val = parseFloat(ratingVal) || 5.0;
-      let html = '';
-      for (let i = 1; i <= 5; i++) {
-        if (val >= i) {
-          html += '<span class="star-solid">★</span>';
-        } else if (val >= i - 0.5) {
-          html += '<span class="star-half">⯪</span>';
-        } else {
-          html += '<span class="star-muted">☆</span>';
-        }
-      }
-      return html;
     }
 
     function generateRecommendBadge(type) {
@@ -1102,7 +1091,7 @@
         if (!doc.exists) {
           db.collection("users").doc(name).set({
             name: name, title: 'عضو كلان صبر', bio: 'متحمس للجيمنج مع السكواد 🎮',
-            avatar: '', banner: '', online: true, lastSeen: Date.now(), mvpUntil: 0, mvpType: ''
+            avatar: '', banner: '', online: true, lastSeen: Date.now(), mvpUntil: 0, mvpType: '', mvpGame: ''
           });
         }
       });
@@ -1124,7 +1113,6 @@
       switchNav('games', document.querySelector('.nav-item'));
     }
 
-    // نظام التنقل المعزول المانع للتداخل
     function switchNav(tab, elem) {
       currentNavTab = tab;
       document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
@@ -1155,9 +1143,10 @@
         'all': 'المكتبة 🎮',
         '4': 'ألعاب 4 لاعبين (Squad) ④',
         '3': 'ألعاب 3 لاعبين (Trio) ③',
-        '2': 'ألعاب ثنائية (Duo) ②'
+        '2': 'ألعاب ثنائية (Duo) ②',
+        'custom': 'ألعاب خاصة 🔒'
       };
-      document.getElementById('current-cat-title').innerText = titles[cat];
+      document.getElementById('current-cat-title').innerText = titles[cat] || 'المكتبة 🎮';
       renderGames();
     }
 
@@ -1172,27 +1161,13 @@
 
       document.getElementById('insight-game-img').src = g.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=500';
       document.getElementById('insight-game-title').innerText = g.title;
-      const catLabels = { '4': 'رباعي ④', '3': 'ثلاثي ③', '2': 'ثنائي ②' };
+      const catLabels = { '4': 'رباعي ④', '3': 'ثلاثي ③', '2': 'ثنائي ②', 'custom': 'ألعاب خاصة 🔒' };
       document.getElementById('insight-game-cat').innerText = catLabels[g.cat] || 'لعبة';
 
-      let winCount = 0;
-      let totalVotes = 0;
-      const voterFreq = {};
-
-      pollsList.forEach(p => {
-        if (p.wheelWinner && p.wheelWinner.title === g.title) winCount++;
-        const voters = p.voters || {};
-        (p.options || []).forEach(opt => {
-          if (opt.text === g.title) {
-            totalVotes += (opt.votes || 0);
-            Object.keys(voters).forEach(u => {
-              if (Array.isArray(voters[u]) && voters[u].includes(opt.id)) {
-                voterFreq[u] = (voterFreq[u] || 0) + 1;
-              }
-            });
-          }
-        });
-      });
+      // إحصائيات ثابتة ودائمة للأبد
+      const winCount = g.lifetimeWins || 0;
+      const totalVotes = g.lifetimeVotes || 0;
+      const voterFreq = g.lifetimeVoterFreq || {};
 
       let topVoter = 'لا يوجد تصويت مسجل';
       let topVoterCount = 0;
@@ -1207,9 +1182,11 @@
       let topMvpUser = 'لم يتوج أحد بعد';
       let topMvpCount = 0;
       Object.keys(mvpHistory).forEach(u => {
-        if (mvpHistory[u] > topMvpCount) {
-          topMvpCount = mvpHistory[u];
-          topMvpUser = `${u} 👑 (${topMvpCount} مرات)`;
+        if (mvpHistory[u] && u !== 'null' && u !== 'undefined') {
+          if (mvpHistory[u] > topMvpCount) {
+            topMvpCount = mvpHistory[u];
+            topMvpUser = `${u} 👑 (${topMvpCount} مرات)`;
+          }
         }
       });
 
@@ -1271,12 +1248,13 @@
       document.getElementById('detail-review-img').src = r.img || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500';
       document.getElementById('detail-review-title').innerText = r.title;
       document.getElementById('detail-review-author').innerText = r.author;
+      document.getElementById('detail-review-author-img').src = getUserAvatar(r.author);
       document.getElementById('detail-review-badge').innerHTML = generateRecommendBadge(r.recommend || 'good');
 
-      document.getElementById('detail-stars-main').innerHTML = generateStarsVisual(r.scoreMain || '5.0');
-      document.getElementById('detail-stars-story').innerHTML = generateStarsVisual(r.scoreStory || '5.0');
-      document.getElementById('detail-stars-gameplay').innerHTML = generateStarsVisual(r.scoreGameplay || '5.0');
-      document.getElementById('detail-stars-graphics').innerHTML = generateStarsVisual(r.scoreGraphics || '5.0');
+      document.getElementById('detail-stars-main').innerHTML = `<span class="score-tag-pill" style="font-size:1rem; color:var(--primary);">${r.scoreMain || '10.0'} / 10</span>`;
+      document.getElementById('detail-stars-story').innerHTML = `<span class="score-tag-pill">${r.scoreStory || '5.0'} / 5</span>`;
+      document.getElementById('detail-stars-gameplay').innerHTML = `<span class="score-tag-pill">${r.scoreGameplay || '5.0'} / 5</span>`;
+      document.getElementById('detail-stars-graphics').innerHTML = `<span class="score-tag-pill">${r.scoreGraphics || '5.0'} / 5</span>`;
 
       document.getElementById('detail-review-body').innerText = r.content && r.content.trim() ? r.content : 'لم يقم الكاتب بإضافة انطباع نصي (اكتفى بالتقييم).';
 
@@ -1295,7 +1273,7 @@
       document.getElementById('edit-review-id').value = r.id;
       document.getElementById('edit-review-title').value = r.title || '';
       document.getElementById('edit-review-recommend').value = r.recommend || 'good';
-      document.getElementById('edit-score-main').value = r.scoreMain || '5.0';
+      document.getElementById('edit-score-main').value = r.scoreMain || '10.0';
       document.getElementById('edit-score-story').value = r.scoreStory || '5.0';
       document.getElementById('edit-score-gameplay').value = r.scoreGameplay || '5.0';
       document.getElementById('edit-score-graphics').value = r.scoreGraphics || '5.0';
@@ -1374,6 +1352,7 @@
       if (targetUser === currentUser) return alert('لا يمكنك التصويت لنفسك 🛑');
       pendingMvpUser = targetUser;
       pendingMvpGameId = 'all';
+      pendingMvpGameTitle = 'all';
       document.getElementById('mvp-target-user-name').innerText = targetUser;
 
       const listContainer = document.getElementById('mvp-games-list-picker');
@@ -1397,7 +1376,7 @@
 
     function selectMvpGame(gameId, gameTitle) {
       pendingMvpGameId = gameId;
-      pendingMvpGameTitle = gameTitle;
+      pendingMvpGameTitle = gameTitle || (gameId === 'all' ? 'all' : '');
 
       const grandCard = document.getElementById('opt-grand-mvp');
       document.querySelectorAll('.mvp-game-opt-row').forEach(row => {
@@ -1432,35 +1411,40 @@
       btn.innerText = 'جاري التأكيد...';
       btn.disabled = true;
 
+      const chosenUser = pendingMvpUser;
+      const chosenGameId = pendingMvpGameId;
+      const chosenGameTitle = pendingMvpGameTitle || (chosenGameId === 'all' ? 'all' : 'اللعبة');
+
       const votes = sessionData.mvpVotes || {};
       votes[currentUser] = {
-        targetUser: pendingMvpUser,
-        gameId: pendingMvpGameId,
-        gameTitle: pendingMvpGameTitle || 'all',
+        targetUser: chosenUser,
+        gameId: chosenGameId,
+        gameTitle: chosenGameTitle,
         timestamp: Date.now()
       };
 
       db.collection("session").doc("latest").set({ mvpVotes: votes }, { merge: true }).then(() => {
-        const targetVotes = Object.values(votes).filter(v => v.targetUser === pendingMvpUser);
+        const targetVotes = Object.values(votes).filter(v => v.targetUser === chosenUser);
         if (targetVotes.length >= 2) {
           const isGrand = targetVotes.filter(v => v.gameId === 'all').length >= 2;
-          db.collection("users").doc(pendingMvpUser).set({
+          
+          db.collection("users").doc(chosenUser).set({
             mvpUntil: Date.now() + (24 * 60 * 60 * 1000),
             mvpType: isGrand ? 'grand' : 'normal',
-            mvpGame: isGrand ? 'كل الألعاب' : (pendingMvpGameTitle || '')
+            mvpGame: isGrand ? 'كل الألعاب' : chosenGameTitle
           }, { merge: true });
 
-          if (!isGrand && pendingMvpGameId !== 'all') {
-            const gameRef = db.collection("games").doc(pendingMvpGameId);
+          if (!isGrand && chosenGameId !== 'all') {
+            const gameRef = db.collection("games").doc(chosenGameId);
             gameRef.get().then(doc => {
               if (doc.exists) {
                 const cur = doc.data().mvpCount || {};
-                cur[pendingMvpUser] = (cur[pendingMvpUser] || 0) + 1;
+                cur[chosenUser] = (cur[chosenUser] || 0) + 1;
                 gameRef.update({ mvpCount: cur });
               }
             });
           }
-          alert(`🎉 تم التتويج! ${pendingMvpUser} حصل على صوتين ونال التاج الملكي MVP لمدة 24 ساعة! 👑`);
+          alert(`🎉 حصل ${chosenUser} على تاج الـ MVP في ${isGrand ? 'كل الألعاب' : chosenGameTitle} لمدة 24 ساعة! 👑`);
         }
 
         btn.innerText = 'تأكيد التصويت 👑';
@@ -1477,8 +1461,11 @@
 
       document.getElementById('sheet-name').innerText = name + (isGrand ? ' 💎👑' : (isMvp ? ' 👑' : ''));
       let subTitle = p.title || 'عضو كلان صبر';
-      if (isGrand) subTitle = '🌟 أسطورة كل الألعاب (Grand MVP)';
-      else if (isMvp && p.mvpGame) subTitle = `👑 نجم لعبة ${p.mvpGame}`;
+      if (isGrand) {
+        subTitle = `حصل ${name} على تاج الـ MVP في كل الألعاب`;
+      } else if (isMvp && p.mvpGame) {
+        subTitle = `حصل ${name} على تاج الـ MVP في ${p.mvpGame}`;
+      }
       
       document.getElementById('sheet-title').innerText = subTitle;
       document.getElementById('sheet-bio').innerText = p.bio || 'لا توجد نبذة تعريفية مكتوبة بعد.';
@@ -1522,9 +1509,13 @@
 
       const titleElem = document.getElementById('hub-display-title');
       if (titleElem) {
-        if (isGrand) titleElem.innerText = '🌟 أسطورة كل الألعاب (Grand MVP)';
-        else if (isMvp && p.mvpGame) titleElem.innerText = `👑 نجم لعبة ${p.mvpGame}`;
-        else titleElem.innerText = p.title || 'عضو كلان صبر';
+        if (isGrand) {
+          titleElem.innerText = `حصل ${currentUser} على تاج الـ MVP في كل الألعاب`;
+        } else if (isMvp && p.mvpGame) {
+          titleElem.innerText = `حصل ${currentUser} على تاج الـ MVP في ${p.mvpGame}`;
+        } else {
+          titleElem.innerText = p.title || 'عضو كلان صبر';
+        }
       }
 
       const bioElem = document.getElementById('hub-display-bio');
@@ -1651,7 +1642,15 @@
 
       document.getElementById('add-game-btn').innerText = 'جاري النشر...';
       db.collection("games").add({
-        title, cat, author: currentUser, img, mvpCount: {}, createdAt: Date.now()
+        title, 
+        cat, 
+        author: currentUser, 
+        img, 
+        mvpCount: {}, 
+        lifetimeWins: 0,
+        lifetimeVotes: 0,
+        lifetimeVoterFreq: {},
+        createdAt: Date.now()
       }).then(() => {
         document.getElementById('game-title').value = '';
         document.getElementById('game-file-label').innerText = '📷 رفع بوستر اللعبة';
@@ -1702,21 +1701,42 @@
     function createAutoPoll() {
       const question = document.getElementById('poll-question').value.trim();
       const type = document.getElementById('poll-type').value;
-      const sourceCat = document.getElementById('poll-source-cat').value;
       if (!question) return alert('اكتب عنوان التصويت');
 
-      let targets = gamesList;
-      if (sourceCat === '3_and_2') targets = gamesList.filter(g => g.cat === '3' || g.cat === '2');
-      if (sourceCat === '2') targets = gamesList.filter(g => g.cat === '2');
+      const checkedBoxes = Array.from(document.querySelectorAll('.poll-cat-cb:checked')).map(cb => cb.value);
+      if (checkedBoxes.length === 0) return alert('يرجى اختيار تصنيف واحد على الأقل من مربعات الاختيار!');
 
-      if (targets.length < 2) return alert('يجب توفر لعبتين على الأقل');
+      const targets = gamesList.filter(g => checkedBoxes.includes(g.cat));
 
-      const options = targets.map((g, idx) => ({ id: idx, text: g.title, img: g.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=100', votes: 0 }));
+      if (targets.length < 2) return alert('يجب توفر لعبتين على الأقل من الفئات المحددة!');
+
+      const options = targets.map((g, idx) => ({ 
+        id: idx, 
+        gameId: g.id,
+        text: g.title, 
+        img: g.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=100', 
+        votes: 0 
+      }));
+
       db.collection("polls").add({
         question, type, author: currentUser, options, voters: {}, wheelWinner: null, createdAt: Date.now()
       }).then(() => {
         document.getElementById('poll-question').value = '';
         toggleAddPollForm();
+      });
+    }
+
+    function recordPermanentVote(gameId, userName) {
+      if (!gameId) return;
+      const gameRef = db.collection("games").doc(gameId);
+      gameRef.get().then(doc => {
+        if (doc.exists) {
+          const data = doc.data();
+          const lifetimeVotes = (data.lifetimeVotes || 0) + 1;
+          const lifetimeVoterFreq = data.lifetimeVoterFreq || {};
+          lifetimeVoterFreq[userName] = (lifetimeVoterFreq[userName] || 0) + 1;
+          gameRef.update({ lifetimeVotes, lifetimeVoterFreq });
+        }
       });
     }
 
@@ -1726,7 +1746,10 @@
       const voters = poll.voters || {};
       if (voters[currentUser]) return alert('صوّت مسبقاً في هذا الاستطلاع!');
       const opt = poll.options.find(o => o.id === optId);
-      if (opt) opt.votes += 1;
+      if (opt) {
+        opt.votes += 1;
+        recordPermanentVote(opt.gameId, currentUser);
+      }
       voters[currentUser] = [optId];
       db.collection("polls").doc(pollId).update({ options: poll.options, voters });
     }
@@ -1747,7 +1770,10 @@
       const voters = poll.voters || {};
       selected.forEach(optId => {
         const opt = poll.options.find(o => o.id === optId);
-        if (opt) opt.votes += 1;
+        if (opt) {
+          opt.votes += 1;
+          recordPermanentVote(opt.gameId, currentUser);
+        }
       });
       voters[currentUser] = selected;
       delete multiSelections[pollId];
@@ -1755,7 +1781,9 @@
     }
 
     function deletePoll(id) {
-      if (confirm('حذف هذا التصويت؟')) db.collection("polls").doc(id).delete();
+      if (confirm('حذف هذا التصويت؟ (ستظل إحصائيات الألعاب محفوظة دائماً ولن تضيع)')) {
+        db.collection("polls").doc(id).delete();
+      }
     }
 
     function renderPolls() {
@@ -1921,6 +1949,17 @@
               timestamp: Date.now() 
             }
           });
+
+          // تسجيل الفوز الدائم في بطاقة اللعبة للأبد
+          if (winner.gameId) {
+            const gameRef = db.collection("games").doc(winner.gameId);
+            gameRef.get().then(doc => {
+              if (doc.exists) {
+                const lifetimeWins = (doc.data().lifetimeWins || 0) + 1;
+                gameRef.update({ lifetimeWins });
+              }
+            });
+          }
         }
         closeTieWheelModal();
       }, 4100);
@@ -2030,17 +2069,24 @@
 
       reviewsList.forEach(r => {
         const isMine = r.author === currentUser;
-        const starsHtml = generateStarsVisual(r.scoreMain || '5.0');
         const badgeHtml = generateRecommendBadge(r.recommend || 'good');
 
         container.innerHTML += `
           <div class="review-mobile-card">
+            <div class="review-author-top" onclick="openQuickSheet('${r.author}')">
+              <img src="${getUserAvatar(r.author)}" class="review-author-avatar" alt="${r.author}">
+              <span class="review-author-name">${r.author}</span>
+            </div>
+
             <div class="review-header-row">
               <img src="${r.img || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500'}" class="review-poster-mini" alt="${r.title}">
               <div class="review-info-side">
                 <h4 style="font-weight:900; font-size:1.05rem; color:#fff;">${r.title}</h4>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <div class="review-stars-visual">${starsHtml}</div>
+                  <div class="review-score-badge-main">
+                    <span class="score-num">${r.scoreMain || '10.0'}</span>
+                    <span class="score-max">/ 10</span>
+                  </div>
                   ${badgeHtml}
                 </div>
                 ${r.content && r.content.trim() ? `<p class="review-snippet-text">${r.content}</p>` : ''}
@@ -2049,7 +2095,7 @@
             </div>
             
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--muted); border-top:1px solid var(--border); padding-top:6px;">
-              <span onclick="openQuickSheet('${r.author}')" style="cursor:pointer; color:var(--primary); font-weight:700;">كتبها: ${r.author}</span>
+              <span style="font-size:0.75rem; color:var(--muted);">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-SA') : ''}</span>
               ${isMine ? `
                 <div class="card-actions-icons">
                   <button class="icon-action-btn" title="تعديل المراجعة" onclick="openEditReviewModal('${r.id}')">✏️</button>
