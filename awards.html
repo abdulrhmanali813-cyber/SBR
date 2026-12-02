@@ -184,7 +184,7 @@ footer{
 .game-cover{
  width:110px;
  height:58px;
-object-fit:cover;
+ object-fit:cover;
  background:#101010;
  flex-shrink:0;
  border-radius:6px;
@@ -241,10 +241,11 @@ object-fit:cover;
  <div id="voteError" class="error" role="alert"></div>
  <button class="primary" id="confirmBtn" disabled>تأكيد التصويت</button>
  <div class="note">صوّت بناءً على أحداث السنة، وليس المجاملة.</div>
- <div class="note">لا يمكن تغيير اختيارك بعد تأكيد التصويت.</div>
+ <div class="note">يمكنك تعديل اختياراتك قبل الاعتماد النهائي.</div>
  <button class="secondary" id="logoutBtn">خروج</button>
 </section>
 
+<section id="review" class="panel hidden"><h2>مراجعة تصويتاتك</h2><p class="description">تأكد من جميع اختياراتك قبل الاعتماد النهائي.</p><div id="reviewRows" class="options"></div><div id="reviewError" class="error" role="alert"></div><button id="finalBtn" class="primary">تأكيد جميع التصويتات</button><button id="reviewLogout" class="secondary">خروج</button></section>
 <section id="finished" class="panel end hidden">
  <svg class="trophy" viewBox="0 0 120 120" aria-label="كأس ذهبي">
  <defs>
@@ -298,7 +299,7 @@ const gameImages={
 
 const $=id=>document.getElementById(id);
 let member='',secret='',selected='',data=null,current=null,busy=false;
-let answered=new Set();
+let answered=new Set(), draft={}, editing=null;
 
 async function rpc(fn,body){
  const response=await fetch(URL_BASE+'/rest/v1/rpc/'+fn,{
@@ -315,7 +316,7 @@ async function rpc(fn,body){
 }
 
 function show(page){
- ['login','voting','finished'].forEach(id=>{
+ ['login','voting','review','finished'].forEach(id=>{
   $(id).classList.toggle('hidden',id!==page);
  });
  $('header').classList.toggle('hidden',page==='finished');
@@ -380,19 +381,22 @@ async function login(){
  $('loginBtn').textContent='جاري التحقق...';
 
  try{
-  data=await rpc('sbr_login',{
+  data=await rpc('sbr_open_ballot',{
    p_name:member,
    p_code:code
   });
-  secret=code;
+  if(data.error)throw new Error(data.error);
+  secret=data.token;
+  draft=data.draft||{}; editing=null;
   $('code').value='';
-  answered=new Set(data.answered||[]);
+  answered=new Set(Object.keys(draft).map(Number));
   if(data.completed)finish();
   else renderAward();
  }catch(error){
   $('loginError').textContent=
    error.message.includes('Invalid login')
    ?'رمز الدخول غير صحيح لهذا العضو.'
+   :error.message.includes('Too many attempts')?'محاولات كثيرة. حاول بعد 10 دقائق.'
    :'تعذر الاتصال. حاول مرة أخرى.';
  }finally{
   busy=false;
@@ -402,12 +406,12 @@ async function login(){
 }
 
 function renderAward(){
- current=data.awards.find(a=>!answered.has(a.id));
- if(!current){finish();return;}
+ current=editing!==null?data.awards.find(a=>a.id===editing):data.awards.find(a=>!answered.has(a.id));
+ if(!current){review();return;}
 
  selected='';
  const total=data.awards.length;
- const number=answered.size+1;
+ const number=data.awards.findIndex(a=>a.id===current.id)+1;
  const percent=Math.round(answered.size/total*100);
 
  $('counter').textContent='الجائزة '+number+' من '+total;
@@ -436,42 +440,34 @@ function renderAward(){
 
 async function vote(){
  if(!selected||busy)return;
-
- busy=true;
- $('confirmBtn').disabled=true;
- $('confirmBtn').textContent='جاري حفظ التصويت...';
- $('voteError').textContent='';
-
+ busy=true; $('confirmBtn').disabled=true; $('confirmBtn').textContent='جاري الحفظ...';
+ const next={...draft,[current.id]:selected};
  try{
-  const result=await rpc('sbr_vote',{
-   p_name:member,
-   p_code:secret,
-   p_award:current.id,
-   p_choice:selected
-  });
-
-  answered.add(current.id);
-  if(result.completed)finish();
-  else renderAward();
- }catch(error){
-  try{
-   const refreshed=await rpc('sbr_login',{
-    p_name:member,p_code:secret
-   });
-   data=refreshed;
-   answered=new Set(data.answered||[]);
-   if(data.completed)finish();
-   else if(answered.has(current.id))renderAward();
-   else throw error;
-  }catch{
-   $('voteError').textContent='تعذر تأكيد الصوت. حاول مرة أخرى.';
-   $('confirmBtn').disabled=false;
-   $('confirmBtn').textContent='تأكيد التصويت';
-  }
- }finally{
-  busy=false;
- }
+  const result=await rpc('sbr_save_ballot',{p_token:secret,p_choices:next,p_final:false});
+  if(result.completed){finish();return;}
+  draft=next; answered=new Set(Object.keys(draft).map(Number));
+  if(editing!==null){editing=null;review();}else renderAward();
+ }catch(e){$('voteError').textContent='تعذر الحفظ. حاول مرة أخرى أو سجل الدخول مجدداً.'; $('confirmBtn').disabled=false; $('confirmBtn').textContent='تأكيد التصويت';}
+ finally{busy=false;}
 }
+function review(){
+ $('reviewRows').replaceChildren(); $('reviewError').textContent='';
+ data.awards.forEach((a,i)=>{
+  const row=document.createElement('button'); row.type='button'; row.className='option';
+  const text=document.createElement('span'); text.style.flex='1';
+  text.textContent=(i+1)+'. '+a.title+' — '+(gameLabels[draft[a.id]]||draft[a.id]||'لم يتم الاختيار');
+  const edit=document.createElement('span'); edit.textContent='تعديل'; edit.style.color='var(--gold)';
+  row.append(text,edit); row.onclick=()=>{if(!busy){editing=a.id;renderAward();}}; $('reviewRows').append(row);
+ });
+ show('review');
+}
+$('finalBtn').onclick=async()=>{
+ if(busy)return; busy=true; $('finalBtn').disabled=true; $('finalBtn').textContent='جاري الاعتماد...';
+ try{const r=await rpc('sbr_save_ballot',{p_token:secret,p_choices:draft,p_final:true});if(r.completed)finish();else throw Error('Incomplete');}
+ catch(e){$('reviewError').textContent='تعذر الاعتماد. حاول مرة أخرى أو سجل الدخول مجدداً.';}
+ finally{busy=false;$('finalBtn').disabled=false;$('finalBtn').textContent='تأكيد جميع التصويتات';}
+};
+$('reviewLogout').onclick=()=>{if(!busy)logout();};
 
 function finish(){
  secret='';
@@ -487,7 +483,7 @@ function logout(){
  current=null;
  selected='';
  member='';
- answered.clear();
+ answered.clear(); draft={}; editing=null;
  $('code').value='';
  $('members').querySelectorAll('.option').forEach(el=>{
   el.classList.remove('selected');
