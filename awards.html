@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SBR AWARDS 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --gold:#D4AF37;
+ --light:#F5D878;
+ --bg:#080808;
+ --muted:#999;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100dvh;
+ background:radial-gradient(ellipse at top,#29200c 0%,#080808 48%);
+ color:#fff;
+ font-family:Cairo,Arial,sans-serif;
+}
+main{
+ width:min(100% - 32px,620px);
+ margin:auto;
+ padding:40px 0;
+}
+header{text-align:center;margin-bottom:32px}
+.logo{
+ font-size:80px;
+ font-weight:900;
+ letter-spacing:9px;
+ line-height:1.2;
+ direction:ltr;
+ background:linear-gradient(135deg,#8d691e,#ffe59b,#b18a2c);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+.brand{
+ color:var(--gold);
+ font-weight:900;
+ letter-spacing:4px;
+ font-size:23px;
+ direction:ltr;
+}
+.line{
+ height:1px;
+ background:linear-gradient(90deg,transparent,var(--gold),transparent);
+ margin:22px 0;
+}
+.subtitle{font-size:22px;font-weight:700}
+.year{color:var(--muted);font-size:12px;letter-spacing:3px}
+.panel{
+ padding:30px;
+ background:linear-gradient(145deg,#151515,#0c0c0c);
+ border:1px solid #40351e;
+ border-radius:20px;
+ box-shadow:0 20px 70px #0008;
+ animation:appear .35s ease;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+h1,h2,p{margin:0}
+h1{font-size:30px;color:var(--light);line-height:1.6}
+h2{font-size:23px}
+.description{
+ color:#b8b8b8;
+ font-size:15px;
+ line-height:1.9;
+ margin:12px 0 24px;
+}
+.label{font-size:14px;color:var(--gold);font-weight:700}
+.options{display:grid;gap:12px;margin:16px 0 24px}
+button,input{font:inherit}
+.option{
+ width:100%;
+ text-align:right;
+ background:#191919;
+ color:white;
+ border:1px solid #353535;
+ border-radius:12px;
+ padding:16px 20px;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ transition:.2s;
+}
+.option:hover{border-color:var(--gold)}
+.option.selected{
+ border-color:var(--gold);
+ background:#302711;
+ box-shadow:0 0 16px #d4af3715;
+}
+.circle{
+ width:20px;height:20px;
+ border:1px solid #777;
+ border-radius:50%;
+ flex-shrink:0;
+}
+.selected .circle{
+ border:6px solid var(--gold);
+ background:#111;
+}
+input{
+ width:100%;
+ padding:15px;
+ background:#101010;
+ border:1px solid #444;
+ border-radius:10px;
+ color:white;
+ outline:none;
+ margin:10px 0 20px;
+}
+input:focus{border-color:var(--gold)}
+.primary{
+ width:100%;
+ border:0;
+ border-radius:11px;
+ padding:15px;
+ background:linear-gradient(110deg,#b58b28,#f2d578,#c49b35);
+ color:#100c04;
+ font-weight:900;
+ cursor:pointer;
+}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.progress-info{
+ display:flex;
+ justify-content:space-between;
+ color:var(--gold);
+ font-size:13px;
+ margin-bottom:12px;
+}
+.track{
+ background:#292929;
+ height:5px;
+ border-radius:10px;
+ overflow:hidden;
+ margin-bottom:26px;
+}
+.fill{
+ height:100%;
+ background:linear-gradient(90deg,#a98022,#f4da83);
+ transition:width .4s;
+}
+.category{
+ display:inline-block;
+ border:1px solid #695523;
+ border-radius:6px;
+ color:var(--gold);
+ padding:4px 12px;
+ font-size:12px;
+ margin-bottom:14px;
+}
+.note{
+ font-size:12px;
+ color:#aaa;
+ text-align:center;
+ margin-top:18px;
+}
+.error{
+ color:#ff9999;
+ font-size:14px;
+ margin:10px 0;
+}
+.hidden{display:none!important}
+footer{
+ text-align:center;
+ color:#777;
+ font-size:11px;
+ letter-spacing:2px;
+ margin-top:30px;
+}
+.end{text-align:center;padding:40px 20px}
+.trophy{width:125px;height:125px;margin:0 auto 24px}
+.success{color:var(--gold);font-size:14px;margin:12px 0}
+.end-title{font-size:29px;font-weight:900}
+.reveal{font-size:32px;color:var(--light);font-weight:900}
+.soon{color:var(--gold);letter-spacing:6px;font-size:14px;margin-top:22px}
+.game-cover{
+ width:110px;
+ height:55px;
+ object-fit:cover;
+ border-radius:6px;
+}
+.secondary{
+ background:transparent;
+ color:#aaa;
+ border:0;
+ cursor:pointer;
+ padding:12px;
+}
+@media(max-width:480px){
+ main{padding:25px 0}
+ .logo{font-size:65px}
+ .brand{font-size:18px}
+ .panel{padding:22px}
+ h1{font-size:25px}
+ .reveal{font-size:27px}
+}
+</style>
+</head>
+<body>
+<main>
+<header id="header">
+ <div class="logo">SBR</div>
+ <div class="brand">AWARDS 2026</div>
+ <div class="line"></div>
+ <div class="subtitle">جوائز صبر</div>
+ <div class="year">EST. 2022</div>
+</header>
+
+<section id="login" class="panel">
+ <h2>مرحباً بك</h2>
+ <p class="description">أربع شخصيات، سنة من الذكريات، وجوائز يحددها تصويتكم.</p>
+ <div class="label">اختر اسمك</div>
+ <div class="options" id="members"></div>
+ <div class="label">رمز الدخول الخاص بك</div>
+ <input id="code" type="password" autocomplete="off" placeholder="أدخل رمز الدخول">
+ <div id="loginError" class="error" role="alert"></div>
+ <button id="loginBtn" class="primary">دخول إلى التصويت</button>
+ <div class="note">التصويت خاص بأعضاء صبر فقط</div>
+</section>
+
+<section id="voting" class="panel hidden">
+ <div class="progress-info">
+  <span id="counter"></span>
+  <span id="percent"></span>
+ </div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <div class="category" id="category"></div>
+ <h1 id="awardTitle"></h1>
+ <p class="description" id="awardDesc"></p>
+ <div class="options" id="choices"></div>
+ <div id="voteError" class="error" role="alert"></div>
+ <button class="primary" id="confirmBtn" disabled>تأكيد التصويت</button>
+ <div class="note">صوّت بناءً على أحداث السنة، وليس المجاملة.</div>
+ <div class="note">لا يمكن تغيير اختيارك بعد تأكيد التصويت.</div>
+ <button class="secondary" id="logoutBtn">خروج</button>
+</section>
+
+<section id="finished" class="panel end hidden">
+ <svg class="trophy" viewBox="0 0 120 120" aria-label="كأس ذهبي">
+ <defs>
+ <linearGradient id="gold">
+ <stop stop-color="#9c701b"/>
+ <stop offset=".5" stop-color="#ffe9a1"/>
+ <stop offset="1" stop-color="#b58a28"/>
+ </linearGradient>
+ </defs>
+ <path d="M30 20H13V34Q13 58 39 58M90 20H107V34Q107 58 81 58" fill="none" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M30 12H90V38Q90 65 60 75Q30 65 30 38Z" fill="url(#gold)"/>
+ <path d="M55 69H65V96H55Z M37 96H83V107H37Z" fill="url(#gold)"/>
+ <path d="M60 23L65 34L77 35L68 43L70 55L60 49L50 55L52 43L43 35L55 34Z" fill="#8e681c"/>
+ </svg>
+ <div class="brand">SBR AWARDS 2026</div>
+ <div class="success">✓ تم تسجيل تصويتك بنجاح</div>
+ <div class="end-title">شكراً لمشاركتك في جوائز صبر</div>
+ <div class="line"></div>
+ <p class="description">انتظروا النتائج في</p>
+ <div class="reveal">ملخص صبر 2026</div>
+ <div class="soon">COMING SOON</div>
+ <div class="line"></div>
+ <div class="note">كل سنة لها قصة</div>
+</section>
+<footer>SBR • 2026</footer>
+</main>
+
+<script>
+const URL_BASE = 'https://khamfwqhkats0xs0skpx.supabase.co';
+const API_KEY = 'sb_publishable_Xs7Z4Wjozq6OQbKnfSr6XA_TmJiy2Mb';
+
+const names=['عبدالرحمن','سعود','عبدالله','إياد'];
+const ordinals=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة','الثالثة عشرة'];
+
+const gameLabels={
+ 'Content Warning':'Content Warning — الفلوقات',
+ 'The Outlast Trials':'The Outlast Trials — الرعب'
+};
+
+const gameImages={
+ 'Helldivers 2':553850,
+ 'GTA V':271590,
+ 'Call of Duty: Modern Warfare III':2519060,
+ 'ARC Raiders':1808500,
+ 'Battlefield 6':2807960,
+ 'Ready or Not':1144200,
+ 'Content Warning':2881650,
+ 'The Outlast Trials':1304930
+};
+
+const $=id=>document.getElementById(id);
+let member='',secret='',selected='',data=null,current=null,busy=false;
+let answered=new Set();
+
+async function rpc(fn,body){
+ const response=await fetch(URL_BASE+'/rest/v1/rpc/'+fn,{
+  method:'POST',
+  headers:{
+   'apikey':API_KEY,
+   'Content-Type':'application/json'
+  },
+  body:JSON.stringify(body)
+ });
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.message||'Request failed');
+ return result;
+}
+
+function show(page){
+ ['login','voting','finished'].forEach(id=>{
+  $(id).classList.toggle('hidden',id!==page);
+ });
+ $('header').classList.toggle('hidden',page==='finished');
+ window.scrollTo(0,0);
+}
+
+function option(container,value,label,callback,isGame=false){
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='option';
+ const circle=document.createElement('span');
+ circle.className='circle';
+ button.appendChild(circle);
+
+ if(isGame && gameImages[value]){
+  const img=document.createElement('img');
+  img.className='game-cover';
+  img.src='https://cdn.cloudflare.steamstatic.com/steam/apps/'+gameImages[value]+'/header.jpg';
+  img.alt='';
+  img.loading='lazy';
+  img.onerror=()=>img.remove();
+  button.appendChild(img);
+ }
+
+ const text=document.createElement('span');
+ text.textContent=label;
+ button.appendChild(text);
+
+ button.onclick=()=>{
+  if(busy)return;
+  container.querySelectorAll('.option').forEach(el=>{
+   el.classList.remove('selected');
+   el.setAttribute('aria-pressed','false');
+  });
+  button.classList.add('selected');
+  button.setAttribute('aria-pressed','true');
+  callback(value);
+ };
+ button.setAttribute('aria-pressed','false');
+ container.appendChild(button);
+}
+
+names.forEach(name=>{
+ option($('members'),name,name,value=>{
+  member=value;
+  $('loginError').textContent='';
+ });
+});
+
+async function login(){
+ if(busy)return;
+ $('loginError').textContent='';
+ const code=$('code').value.trim();
+
+ if(!member||!code){
+  $('loginError').textContent='اختر اسمك وأدخل رمز الدخول.';
+  return;
+ }
+
+ busy=true;
+ $('loginBtn').disabled=true;
+ $('loginBtn').textContent='جاري التحقق...';
+
+ try{
+  data=await rpc('sbr_login',{
+   p_name:member,
+   p_code:code
+  });
+  secret=code;
+  $('code').value='';
+  answered=new Set(data.answered||[]);
+  if(data.completed)finish();
+  else renderAward();
+ }catch(error){
+  $('loginError').textContent=
+   error.message.includes('Invalid login')
+   ?'رمز الدخول غير صحيح لهذا العضو.'
+   :'تعذر الاتصال. حاول مرة أخرى.';
+ }finally{
+  busy=false;
+  $('loginBtn').disabled=false;
+  $('loginBtn').textContent='دخول إلى التصويت';
+ }
+}
+
+function renderAward(){
+ current=data.awards.find(a=>!answered.has(a.id));
+ if(!current){finish();return;}
+
+ selected='';
+ const total=data.awards.length;
+ const number=answered.size+1;
+ const percent=Math.round(answered.size/total*100);
+
+ $('counter').textContent='الجائزة '+ordinals[number-1]+' • '+number+' من '+total;
+ $('percent').textContent=percent+'%';
+ $('fill').style.width=percent+'%';
+ $('category').textContent='جوائز '+current.category;
+ $('awardTitle').textContent=current.title;
+ $('awardDesc').textContent=current.description;
+ $('choices').replaceChildren();
+ $('voteError').textContent='';
+ $('confirmBtn').disabled=true;
+ $('confirmBtn').textContent='تأكيد التصويت';
+
+ const isGame=current.id===12;
+ const choices=isGame?data.games:names.filter(n=>n!==member);
+
+ choices.forEach(value=>{
+  option($('choices'),value,gameLabels[value]||value,choice=>{
+   selected=choice;
+   $('confirmBtn').disabled=false;
+  },isGame);
+ });
+
+ show('voting');
+}
+
+async function vote(){
+ if(!selected||busy)return;
+
+ busy=true;
+ $('confirmBtn').disabled=true;
+ $('confirmBtn').textContent='جاري حفظ التصويت...';
+ $('voteError').textContent='';
+
+ try{
+  const result=await rpc('sbr_vote',{
+   p_name:member,
+   p_code:secret,
+   p_award:current.id,
+   p_choice:selected
+  });
+
+  answered.add(current.id);
+  if(result.completed)finish();
+  else renderAward();
+ }catch(error){
+  try{
+   const refreshed=await rpc('sbr_login',{
+    p_name:member,p_code:secret
+   });
+   data=refreshed;
+   answered=new Set(data.answered||[]);
+   if(data.completed)finish();
+   else if(answered.has(current.id))renderAward();
+   else throw error;
+  }catch{
+   $('voteError').textContent='تعذر تأكيد الصوت. حاول مرة أخرى.';
+   $('confirmBtn').disabled=false;
+   $('confirmBtn').textContent='تأكيد التصويت';
+  }
+ }finally{
+  busy=false;
+ }
+}
+
+function finish(){
+ secret='';
+ data=null;
+ current=null;
+ selected='';
+ show('finished');
+}
+
+function logout(){
+ secret='';
+ data=null;
+ current=null;
+ selected='';
+ member='';
+ answered.clear();
+ $('code').value='';
+ $('members').querySelectorAll('.option').forEach(el=>{
+  el.classList.remove('selected');
+  el.setAttribute('aria-pressed','false');
+ });
+ show('login');
+}
+
+$('loginBtn').onclick=login;
+$('confirmBtn').onclick=vote;
+$('logoutBtn').onclick=()=>{if(!busy)logout()};
+$('code').addEventListener('keydown',e=>{
+ if(e.key==='Enter')login();
+});
+</script>
+</body>
+</html>
