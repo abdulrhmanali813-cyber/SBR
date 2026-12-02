@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SBR AWARDS 2026 | ADMIN</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --gold: #d4af37;
+  --muted: #999;
+  --border: #3b3220;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Cairo, sans-serif;
+  color: #fff;
+  background: radial-gradient(ellipse at top, #292112, #090909 50%);
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 30px 18px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--gold);
+  line-height: 1.3;
+}
+
+.subtitle {
+  color: var(--gold);
+  letter-spacing: 5px;
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel {
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.login {
+  max-width: 420px;
+  margin: 45px auto;
+  text-align: center;
+}
+
+input, button {
+  font-family: inherit;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 13px;
+}
+
+input {
+  width: 100%;
+  background: #080808;
+  color: white;
+  border: 1px solid var(--border);
+  margin: 15px 0;
+  text-align: center;
+}
+
+button {
+  background: linear-gradient(135deg, #f0d578, #b38b28);
+  color: #080808;
+  border: 0;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.login button { width: 100%; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.stat {
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+  padding: 18px 8px;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.secondary {
+  background: #191919;
+  border: 1px solid var(--border);
+  color: var(--gold);
+}
+
+.awards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.award {
+  padding: 22px;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.award h3 {
+  margin: 8px 0 15px;
+  color: #fff;
+}
+
+.award-number {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.winner {
+  color: var(--gold);
+  background: #211b0e;
+  border: 1px solid #514222;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.result {
+  margin-bottom: 15px;
+}
+
+.result-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.track {
+  height: 8px;
+  background: #292929;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: linear-gradient(90deg, #9d7921, #ebcc69);
+  border-radius: 10px;
+}
+
+#error, #status {
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+#error { color: #ff7777; }
+
+footer {
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+  padding: 35px 0 10px;
+}
+
+[hidden] { display: none !important; }
+
+@media(max-width:650px) {
+  .awards { grid-template-columns: 1fr; }
+  .logo { font-size: 58px; }
+  .number { font-size: 23px; }
+  .stat { font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">SBR</div>
+  <div class="subtitle">AWARDS 2026</div>
+  <p class="muted">PRIVATE ADMIN DASHBOARD</p>
+</header>
+
+<section id="login" class="panel login">
+  <h2>لوحة المشرف</h2>
+  <p class="muted">النتائج سرية ومخصصة للمشرف فقط</p>
+
+  <form id="loginForm">
+    <input id="password" type="password"
+      placeholder="رمز دخول المشرف"
+      autocomplete="off" required>
+    <button id="loginButton">عرض النتائج</button>
+  </form>
+
+  <div id="error"></div>
+</section>
+
+<section id="dashboard" hidden>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="number" id="members">0/0</div>
+      الأعضاء المكتملون
+    </div>
+
+    <div class="stat">
+      <div class="number" id="votes">0</div>
+      إجمالي الأصوات
+    </div>
+
+    <div class="stat">
+      <div class="number" id="count">0</div>
+      عدد الجوائز
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div>
+      <strong>نتائج جوائز صبر</strong>
+      <div class="muted" id="status"></div>
+    </div>
+
+    <div class="actions">
+      <button id="refresh" class="secondary">
+        تحديث النتائج
+      </button>
+      <button id="logout" class="secondary">
+        خروج
+      </button>
+    </div>
+  </div>
+
+  <div id="awards" class="awards"></div>
+
+</section>
+
+<footer>
+  SBR AWARDS 2026 — CONFIDENTIAL
+</footer>
+
+</div>
+
+<script>
+const URL_BASE =
+  'https://khamfwqhkatsoxsoskpx.supabase.co';
+
+const API_KEY =
+  'sb_publishable_Xs7Z4Wjozq6OQbKnfSr6XA_TmJiy2Mb';
+
+let adminCode = '';
+let timer = null;
+let busy = false;
+let session = 0;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+async function loadResults() {
+  if (busy || !adminCode) return;
+
+  busy = true;
+  const currentSession = session;
+
+  $('loginButton').disabled = true;
+  $('refresh').disabled = true;
+  $('error').textContent = '';
+
+  try {
+    const response = await fetch(
+      URL_BASE + '/rest/v1/rpc/sbr_results',
+      {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_code: adminCode
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || 'Request failed');
+    }
+
+    const data = await response.json();
+
+    if (currentSession !== session) return;
+
+    renderResults(data);
+
+    $('login').hidden = true;
+    $('dashboard').hidden = false;
+    $('password').value = '';
+
+    $('status').textContent =
+      'آخر تحديث: ' +
+      new Date().toLocaleTimeString('ar-SA');
+
+    if (!timer) {
+      timer = setInterval(loadResults, 30000);
+    }
+
+  } catch (error) {
+    if (currentSession !== session) return;
+
+    const message = error.message.includes('Invalid admin code')
+      ? 'رمز المشرف غير صحيح'
+      : 'تعذر تحميل النتائج، حاول مرة أخرى';
+
+    if ($('dashboard').hidden) {
+      $('error').textContent = message;
+    } else {
+      $('status').textContent = message;
+    }
+
+  } finally {
+    busy = false;
+    $('loginButton').disabled = false;
+    $('refresh').disabled = false;
+  }
+}
+
+function renderResults(data) {
+  const awards = data.awards || [];
+
+  $('members').textContent =
+    data.completed + '/' + data.members;
+
+  $('votes').textContent = data.total_votes;
+  $('count').textContent = awards.length;
+
+  $('awards').innerHTML = awards.map((award, index) => {
+    const results = (award.results || [])
+      .slice()
+      .sort((a, b) => Number(b.votes) - Number(a.votes));
+
+    const total = results.reduce(
+      (sum, r) => sum + Number(r.votes), 0
+    );
+
+    const highest = results.length
+      ? Number(results[0].votes) : 0;
+
+    const winners = results.filter(
+      r => Number(r.votes) === highest
+    );
+
+    let winnerText = 'لم يبدأ التصويت';
+
+    if (total > 0) {
+      winnerText = winners.length > 1
+        ? 'تعادل: ' + winners.map(r => r.choice).join(' — ')
+        : '🏆 المتصدر: ' + winners[0].choice;
+    }
+
+    if (total === Number(data.members) &&
+        winners.length === 1) {
+      winnerText = '🏆 الفائز: ' + winners[0].choice;
+    }
+
+    const rows = results.map(r => {
+      const percentage = total
+        ? Math.round(Number(r.votes) / total * 100)
+        : 0;
+
+      return `
+        <div class="result">
+          <div class="result-label">
+            <span>${escapeHTML(r.choice)}</span>
+            <span>${Number(r.votes)} صوت | ${percentage}%</span>
+          </div>
+          <div class="track">
+            <div class="bar"
+              style="width:${percentage}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="award">
+        <div class="award-number">
+          AWARD ${String(index + 1).padStart(2, '0')}
+        </div>
+        <h3>${escapeHTML(award.title)}</h3>
+        <div class="winner">${escapeHTML(winnerText)}</div>
+        ${rows}
+        <div class="muted">
+          الأصوات المسجلة: ${total} / ${Number(data.members)}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+$('loginForm').addEventListener('submit', event => {
+  event.preventDefault();
+  adminCode = $('password').value.trim();
+  loadResults();
+});
+
+$('refresh').addEventListener('click', loadResults);
+
+$('logout').addEventListener('click', () => {
+  session++;
+  clearInterval(timer);
+  timer = null;
+  adminCode = '';
+  $('password').value = '';
+  $('awards').innerHTML = '';
+  $('members').textContent = '0/0';
+  $('votes').textContent = '0';
+  $('count').textContent = '0';
+  $('status').textContent = '';
+  $('dashboard').hidden = true;
+  $('login').hidden = false;
+});
+
+</script>
+</body>
+</html>
