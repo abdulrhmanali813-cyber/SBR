@@ -487,10 +487,7 @@ const gameLabels={
 };
 
 const gameImages={
- 'Minecraft':[
- 'https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/MC_TheGardenAwakens_DotNet_Hero_1920x1080.jpg',
- 'https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png'
- ],
+ 'Minecraft':['images/minecraft.jpg'],
 
  'Helldivers 2':553850,
 
@@ -500,7 +497,7 @@ const gameImages={
 
  'ARC Raiders':1808500,
 
- 'Battlefield 6':2807960,
+ 'Battlefield 6':['images/battlefield6.jpg'],
 
  'Ready or Not':1144200,
 
@@ -581,7 +578,7 @@ function createGameCover(value){
 
  img.className='game-cover';
  img.alt=value;
- img.loading='lazy';
+ img.loading='eager';
  img.referrerPolicy='no-referrer';
 
  let attempt=0;
@@ -741,7 +738,8 @@ async function login(){
 
 function renderAward(){
 
- current=data.awards.find(a=>!answered.has(a.id));
+ current=data.awards.find(a=>a.id!==12 && !answered.has(a.id))
+  || data.awards.find(a=>a.id===12 && !answered.has(a.id));
 
  if(!current){
   finish();
@@ -763,7 +761,7 @@ function renderAward(){
 
  $('fill').style.width=percent+'%';
 
- $('awardTitle').textContent=current.title;
+ $('awardTitle').textContent=current.id===12?'لعبة السنة':current.title;
 
  $('awardDesc').textContent=current.description;
 
