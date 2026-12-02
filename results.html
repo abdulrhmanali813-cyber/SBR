@@ -68,21 +68,22 @@ header {
   text-align: center;
 }
 
-input, button {
+input, button, select {
   font-family: inherit;
   font-size: 15px;
   border-radius: 10px;
   padding: 13px;
 }
 
-input {
+input, select {
   width: 100%;
   background: #080808;
   color: white;
   border: 1px solid var(--border);
   margin: 15px 0;
-  text-align: center;
 }
+
+input { text-align: center; }
 
 button {
   background: linear-gradient(135deg, #f0d578, #b38b28);
@@ -94,7 +95,7 @@ button {
 
 button:disabled {
   opacity: .5;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 .login button { width: 100%; }
@@ -131,6 +132,7 @@ button:disabled {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -205,6 +207,78 @@ button:disabled {
 
 #error { color: #ff7777; }
 
+.management {
+  margin-bottom: 25px;
+}
+
+.management h3 {
+  color: var(--gold);
+  margin-top: 0;
+}
+
+.danger {
+  background: #351414;
+  color: #ff9999;
+  border: 1px solid #743232;
+}
+
+.danger:hover {
+  background: #502020;
+}
+
+.warning {
+  font-size: 12px;
+  color: #ff9999;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+
+#resetMessage {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  background: #151515;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 20px 80px #000;
+}
+
+.modal h2 {
+  color: #ff9999;
+  margin-top: 0;
+}
+
+.modal p {
+  line-height: 1.9;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
 footer {
   text-align: center;
   color: #777;
@@ -237,10 +311,15 @@ footer {
   <p class="muted">النتائج سرية ومخصصة للمشرف فقط</p>
 
   <form id="loginForm">
-    <input id="password" type="password"
+    <input id="password"
+      type="password"
       placeholder="رمز دخول المشرف"
-      autocomplete="off" required>
-    <button id="loginButton">عرض النتائج</button>
+      autocomplete="off"
+      required>
+
+    <button id="loginButton">
+      عرض النتائج
+    </button>
   </form>
 
   <div id="error"></div>
@@ -249,6 +328,7 @@ footer {
 <section id="dashboard" hidden>
 
   <div class="stats">
+
     <div class="stat">
       <div class="number" id="members">0/0</div>
       الأعضاء المكتملون
@@ -263,23 +343,66 @@ footer {
       <div class="number" id="count">0</div>
       عدد الجوائز
     </div>
+
   </div>
 
   <div class="toolbar">
+
     <div>
       <strong>نتائج جوائز صبر</strong>
       <div class="muted" id="status"></div>
     </div>
 
     <div class="actions">
+
       <button id="refresh" class="secondary">
         تحديث النتائج
       </button>
+
+      <button id="manageButton" class="secondary">
+        إدارة التصويتات
+      </button>
+
       <button id="logout" class="secondary">
         خروج
       </button>
+
     </div>
+
   </div>
+
+  <section id="management"
+    class="panel management"
+    hidden>
+
+    <h3>إدارة التصويتات</h3>
+
+    <p class="muted">
+      اختر الحساب الذي تريد إعادة فتح التصويت له.
+    </p>
+
+    <select id="resetTarget">
+
+      <option value="1">عبدالرحمن</option>
+      <option value="2">سعود</option>
+      <option value="3">عبدالله</option>
+      <option value="4">إياد</option>
+      <option value="0">جميع الأعضاء</option>
+
+    </select>
+
+    <button id="resetButton" class="danger">
+      تصفير التصويتات
+    </button>
+
+    <p class="warning">
+      تنبيه: سيتم حذف الأصوات المحددة نهائياً.
+      لن تتغير رموز الدخول أو الجوائز.
+    </p>
+
+    <div id="resetMessage" role="status"></div>
+
+  </section>
 
   <div id="awards" class="awards"></div>
 
@@ -291,7 +414,41 @@ footer {
 
 </div>
 
+<div id="confirmModal"
+  class="modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+  hidden>
+
+  <div class="modal">
+
+    <h2 id="modalTitle">تأكيد التصفير</h2>
+
+    <p id="confirmText"></p>
+
+    <p class="warning">
+      لا يمكن استرجاع الأصوات بعد حذفها.
+    </p>
+
+    <div class="modal-actions">
+
+      <button id="cancelReset" class="secondary">
+        إلغاء
+      </button>
+
+      <button id="confirmReset" class="danger">
+        تأكيد الحذف
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
 <script>
+
 const URL_BASE =
   'https://khamfwqhkatsoxsoskpx.supabase.co';
 
@@ -301,11 +458,14 @@ const API_KEY =
 let adminCode = '';
 let timer = null;
 let busy = false;
+let resetting = false;
 let session = 0;
+let pendingTarget = null;
 
 const $ = id => document.getElementById(id);
 
 function escapeHTML(value) {
+
   return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -313,39 +473,61 @@ function escapeHTML(value) {
     '"': '&quot;',
     "'": '&#39;'
   })[char]);
+
+}
+
+async function rpc(fn, body) {
+
+  const response = await fetch(
+    URL_BASE + '/rest/v1/rpc/' + fn,
+    {
+      method: 'POST',
+      headers: {
+        'apikey': API_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Request failed');
+  }
+
+  return data;
+}
+
+function updateControls() {
+
+  const disabled = busy || resetting;
+
+  $('loginButton').disabled = disabled;
+  $('refresh').disabled = disabled;
+  $('resetButton').disabled = disabled;
+  $('logout').disabled = disabled;
+  $('resetTarget').disabled = disabled;
+
 }
 
 async function loadResults() {
-  if (busy || !adminCode) return;
+
+  if (busy || resetting || !adminCode) return;
 
   busy = true;
+
   const currentSession = session;
 
-  $('loginButton').disabled = true;
-  $('refresh').disabled = true;
+  updateControls();
+
   $('error').textContent = '';
 
   try {
-    const response = await fetch(
-      URL_BASE + '/rest/v1/rpc/sbr_results',
-      {
-        method: 'POST',
-        headers: {
-          'apikey': API_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          p_code: adminCode
-        })
-      }
-    );
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || 'Request failed');
-    }
-
-    const data = await response.json();
+    const data = await rpc('sbr_results', {
+      p_code: adminCode
+    });
 
     if (currentSession !== session) return;
 
@@ -364,35 +546,50 @@ async function loadResults() {
     }
 
   } catch (error) {
+
     if (currentSession !== session) return;
 
-    const message = error.message.includes('Invalid admin code')
+    const message =
+      error.message.includes('Invalid admin code')
       ? 'رمز المشرف غير صحيح'
       : 'تعذر تحميل النتائج، حاول مرة أخرى';
 
     if ($('dashboard').hidden) {
+
       $('error').textContent = message;
+      adminCode = '';
+
     } else {
+
       $('status').textContent = message;
+
     }
 
   } finally {
+
     busy = false;
-    $('loginButton').disabled = false;
-    $('refresh').disabled = false;
+
+    updateControls();
+
   }
+
 }
 
 function renderResults(data) {
+
   const awards = data.awards || [];
 
   $('members').textContent =
     data.completed + '/' + data.members;
 
-  $('votes').textContent = data.total_votes;
+  $('votes').textContent =
+    data.total_votes + '/' +
+    (Number(data.members) * awards.length);
+
   $('count').textContent = awards.length;
 
   $('awards').innerHTML = awards.map((award, index) => {
+
     const results = (award.results || [])
       .slice()
       .sort((a, b) => Number(b.votes) - Number(a.votes));
@@ -411,72 +608,268 @@ function renderResults(data) {
     let winnerText = 'لم يبدأ التصويت';
 
     if (total > 0) {
+
       winnerText = winners.length > 1
-        ? 'تعادل: ' + winners.map(r => r.choice).join(' — ')
+        ? 'تعادل: ' +
+          winners.map(r => r.choice).join(' — ')
         : '🏆 المتصدر: ' + winners[0].choice;
+
     }
 
-    if (total === Number(data.members) &&
-        winners.length === 1) {
+    if (
+      total === Number(data.members) &&
+      winners.length === 1
+    ) {
+
       winnerText = '🏆 الفائز: ' + winners[0].choice;
+
     }
 
     const rows = results.map(r => {
+
       const percentage = total
         ? Math.round(Number(r.votes) / total * 100)
         : 0;
 
       return `
         <div class="result">
+
           <div class="result-label">
+
             <span>${escapeHTML(r.choice)}</span>
-            <span>${Number(r.votes)} صوت | ${percentage}%</span>
+
+            <span>
+              ${Number(r.votes)} صوت | ${percentage}%
+            </span>
+
           </div>
+
           <div class="track">
+
             <div class="bar"
-              style="width:${percentage}%"></div>
+              style="width:${percentage}%">
+            </div>
+
           </div>
+
         </div>
       `;
+
     }).join('');
 
     return `
       <article class="award">
+
         <div class="award-number">
           AWARD ${String(index + 1).padStart(2, '0')}
         </div>
+
         <h3>${escapeHTML(award.title)}</h3>
-        <div class="winner">${escapeHTML(winnerText)}</div>
-        ${rows}
-        <div class="muted">
-          الأصوات المسجلة: ${total} / ${Number(data.members)}
+
+        <div class="winner">
+          ${escapeHTML(winnerText)}
         </div>
+
+        ${rows}
+
+        <div class="muted">
+          الأصوات المسجلة:
+          ${total} / ${Number(data.members)}
+        </div>
+
       </article>
     `;
+
   }).join('');
+
+}
+
+function openResetConfirmation() {
+
+  if (busy || resetting || !adminCode) return;
+
+  pendingTarget = Number($('resetTarget').value);
+
+  const targetName =
+    $('resetTarget').selectedOptions[0].textContent;
+
+  $('confirmText').textContent =
+    pendingTarget === 0
+    ? 'هل أنت متأكد من حذف جميع أصوات الأعضاء وإعادة فتح التصويت للجميع؟'
+    : 'هل أنت متأكد من حذف جميع أصوات ' +
+      targetName +
+      ' وإعادة فتح التصويت لهذا الحساب؟';
+
+  $('confirmModal').hidden = false;
+
+  $('cancelReset').focus();
+
+}
+
+function closeResetConfirmation() {
+
+  if (resetting) return;
+
+  $('confirmModal').hidden = true;
+
+  pendingTarget = null;
+
+}
+
+async function resetVotes() {
+
+  if (
+    busy ||
+    resetting ||
+    !adminCode ||
+    pendingTarget === null
+  ) return;
+
+  const target = pendingTarget;
+
+  resetting = true;
+
+  updateControls();
+
+  $('confirmReset').disabled = true;
+  $('cancelReset').disabled = true;
+
+  $('confirmReset').textContent = 'جاري التصفير...';
+
+  $('resetMessage').textContent = '';
+
+  let success = false;
+
+  try {
+
+    const result = await rpc('sbr_reset', {
+
+      p_code: adminCode,
+      p_member: target
+
+    });
+
+    if (result.success !== true) {
+
+      throw new Error('Reset failed');
+
+    }
+
+    $('resetMessage').style.color = '#d4af37';
+
+    $('resetMessage').textContent =
+      '✓ تم التصفير بنجاح. عدد الأصوات المحذوفة: ' +
+      Number(result.deleted_votes);
+
+    success = true;
+
+  } catch (error) {
+
+    $('resetMessage').style.color = '#ff9999';
+
+    $('resetMessage').textContent =
+      'تعذر تأكيد التصفير. حدّث النتائج للتحقق قبل إعادة المحاولة.';
+
+  } finally {
+
+    resetting = false;
+
+    pendingTarget = null;
+
+    $('confirmModal').hidden = true;
+
+    $('confirmReset').disabled = false;
+    $('cancelReset').disabled = false;
+
+    $('confirmReset').textContent = 'تأكيد الحذف';
+
+    updateControls();
+
+  }
+
+  await loadResults();
+
 }
 
 $('loginForm').addEventListener('submit', event => {
+
   event.preventDefault();
+
   adminCode = $('password').value.trim();
+
   loadResults();
+
 });
 
 $('refresh').addEventListener('click', loadResults);
 
+$('manageButton').addEventListener('click', () => {
+
+  $('management').hidden = !$('management').hidden;
+
+});
+
+$('resetButton').addEventListener(
+  'click',
+  openResetConfirmation
+);
+
+$('cancelReset').addEventListener(
+  'click',
+  closeResetConfirmation
+);
+
+$('confirmReset').addEventListener(
+  'click',
+  resetVotes
+);
+
+document.addEventListener('keydown', event => {
+
+  if (event.key === 'Escape') {
+
+    closeResetConfirmation();
+
+  }
+
+});
+
 $('logout').addEventListener('click', () => {
+
+  if (busy || resetting) return;
+
   session++;
+
   clearInterval(timer);
+
   timer = null;
+
   adminCode = '';
+
+  pendingTarget = null;
+
   $('password').value = '';
+
   $('awards').innerHTML = '';
+
   $('members').textContent = '0/0';
+
   $('votes').textContent = '0';
+
   $('count').textContent = '0';
+
   $('status').textContent = '';
+
+  $('resetMessage').textContent = '';
+
+  $('management').hidden = true;
+
+  $('confirmModal').hidden = true;
+
   $('dashboard').hidden = true;
+
   $('login').hidden = false;
+
 });
 
 </script>
