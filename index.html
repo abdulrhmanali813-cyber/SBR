@@ -2,9 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>SBR CLAN</title>
   
@@ -56,7 +53,6 @@
       --nav-height: 64px;
     }
 
-    /* الستايل الكلاسيكي: أسود خالص وأبيض صريح */
     body.theme-classic {
       --bg: #000000;
       --card: #0a0a0a;
@@ -154,6 +150,17 @@
     .header-logo {
       font-size: 1.65rem; font-weight: 900; letter-spacing: 2px;
       color: var(--primary); text-shadow: 0 0 12px var(--primary-glow);
+    }
+    .header-right-actions {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sync-refresh-btn {
+      background: var(--card-sub); border: 1px solid var(--border); color: var(--primary);
+      border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sync-refresh-btn:active {
+      transform: scale(0.95); border-color: var(--primary);
     }
     .header-status-pill {
       font-size: 0.75rem; font-weight: 700; color: var(--muted);
@@ -486,7 +493,10 @@
 
   <header class="app-header">
     <div class="header-logo">SBR</div>
-    <div class="header-status-pill" id="header-status-user">كلان صبر 🦅</div>
+    <div class="header-right-actions">
+      <button class="sync-refresh-btn" onclick="forceSyncReload()" title="تحديث البيانات من السيرفر">🔄 تحديث</button>
+      <div class="header-status-pill" id="header-status-user">كلان صبر 🦅</div>
+    </div>
   </header>
 
   <div class="login-modal-overlay" id="login-modal">
@@ -756,7 +766,7 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل المراجعة ✏️ -->
+  <!-- نافذة تعديل المراجعة -->
   <div class="modal-overlay" id="edit-review-modal">
     <div class="modal-box">
       <h3 style="color: var(--primary); font-weight: 900; margin-bottom: 12px; font-size: 1.1rem; text-align: center;">✏️ تعديل المراجعة</h3>
@@ -949,9 +959,11 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    try {
-      db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    } catch(e){}
+    function forceSyncReload() {
+      const btn = document.querySelector('.sync-refresh-btn');
+      if (btn) btn.innerText = '⏳ جاري...';
+      window.location.reload(true);
+    }
 
     const CLAN_MEMBERS = ['عبدالرحمن', 'عبدالله', 'سعود', 'إياد'];
     let currentNavTab = 'games';
@@ -1618,13 +1630,13 @@
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = (type === 'avatar') ? 350 : 650;
+            const MAX_WIDTH = (type === 'avatar') ? 220 : 480;
             const scale = MAX_WIDTH / img.width;
             canvas.width = MAX_WIDTH;
             canvas.height = img.height * scale;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
             if (type === 'avatar') editAvatarBase64 = dataUrl;
             if (type === 'banner') editBannerBase64 = dataUrl;
           };
@@ -1664,17 +1676,29 @@
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = (target === 'review' || target === 'edit-review') ? 700 : 500;
+            const MAX_WIDTH = (target === 'review' || target === 'edit-review') ? 480 : 380;
             const scaleSize = MAX_WIDTH / img.width;
             canvas.width = MAX_WIDTH;
             canvas.height = img.height * scaleSize;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const comp = canvas.toDataURL('image/jpeg', 0.85);
-            if (target === 'game') uploadedImageBase64 = comp;
-            if (target === 'review') uploadedReviewImageBase64 = comp;
-            if (target === 'edit-game') editGameImageBase64 = comp;
-            if (target === 'edit-review') editReviewImageBase64 = comp;
+            const comp = canvas.toDataURL('image/jpeg', 0.72);
+            if (target === 'game') {
+              uploadedImageBase64 = comp;
+              document.getElementById('game-file-label').innerText = '✅ تم تجهيز البوستر';
+            }
+            if (target === 'review') {
+              uploadedReviewImageBase64 = comp;
+              document.getElementById('review-file-label').innerText = '✅ تم تجهيز البوستر';
+            }
+            if (target === 'edit-game') {
+              editGameImageBase64 = comp;
+              document.getElementById('edit-game-file-label').innerText = '✅ تم تجهيز البوستر';
+            }
+            if (target === 'edit-review') {
+              editReviewImageBase64 = comp;
+              document.getElementById('edit-review-file-label').innerText = '✅ تم تجهيز البوستر';
+            }
           };
           img.src = e.target.result;
         };
@@ -1730,7 +1754,7 @@
       filtered.forEach(g => {
         container.innerHTML += `
           <div class="mobile-game-card" onclick="openGameInsightsSheet('${g.id}', event)">
-            <img src="${g.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=500'}" class="game-poster" alt="${g.title}">
+            <img src="${g.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=500'}" class="game-poster" alt="${g.title}" loading="lazy">
             <div class="game-meta-row">
               <span class="game-card-title">${g.title}</span>
               <div class="game-card-sub">
@@ -1884,7 +1908,7 @@
             <div class="poll-option-row ${isVotedByMe ? 'voted-by-me' : ''}" onclick="${action}">
               <div class="poll-opt-top">
                 <div style="display:flex; align-items:center; gap:8px;">
-                  <img src="${o.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=100'}" class="poll-opt-thumb" alt="${o.text}">
+                  <img src="${o.img || 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=100'}" class="poll-opt-thumb" alt="${o.text}" loading="lazy">
                   <span style="font-weight:700; font-size:0.85rem;">${isVotedByMe ? '✅ ' : (isTemp ? '☑️ ' : '')}${o.text}</span>
                 </div>
                 <span style="font-weight:800; color:var(--primary); font-size:0.85rem;">${o.votes}</span>
@@ -2126,7 +2150,7 @@
             </div>
 
             <div class="review-header-row">
-              <img src="${r.img || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500'}" class="review-poster-mini" alt="${r.title}">
+              <img src="${r.img || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500'}" class="review-poster-mini" alt="${r.title}" loading="lazy">
               <div class="review-info-side">
                 <h4 style="font-weight:900; font-size:1.05rem; color:#fff;">${r.title}</h4>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
